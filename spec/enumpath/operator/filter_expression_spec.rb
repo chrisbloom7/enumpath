@@ -349,5 +349,46 @@ RSpec.describe Enumpath::Operator::FilterExpression do
         end
       end
     end
+
+    context 'when a string or regular expression literal contains operator characters' do
+      let(:enum) do
+        [{ n: 'a && b' }, { n: 'a' }, { n: 'b' }, { n: 'x || y' }, { n: 'p == q' }, { n: 'a||b' }]
+      end
+
+      it 'does not split a string literal on `&&`' do
+        instance = described_class.new('?(@.n == \'a && b\')')
+        expect { |block| instance.apply(remaining_path, enum, resolved_path, &block) }
+          .to yield_with_args(remaining_path, enum[0], resolved_path + ['0'])
+      end
+
+      it 'does not split a double-quoted string literal on `||`' do
+        instance = described_class.new('?(@.n == "x || y")')
+        expect { |block| instance.apply(remaining_path, enum, resolved_path, &block) }
+          .to yield_with_args(remaining_path, enum[3], resolved_path + ['3'])
+      end
+
+      it 'does not split a string literal on a comparison operator' do
+        instance = described_class.new('?(@.n == \'p == q\')')
+        expect { |block| instance.apply(remaining_path, enum, resolved_path, &block) }
+          .to yield_with_args(remaining_path, enum[4], resolved_path + ['4'])
+      end
+
+      it 'still splits on logical operators outside the literal' do
+        instance = described_class.new('?(@.n == \'a && b\' || @.n == \'b\')')
+        expect { |block| instance.apply(remaining_path, enum, resolved_path, &block) }
+          .to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']],
+            [remaining_path, enum[2], resolved_path + ['2']]
+          )
+      end
+
+      it 'does not split a regular expression literal on `||`' do
+        instance = described_class.new('?(@.n =~ /^(a||b)$/ && @.n != \'a\')')
+        expect { |block| instance.apply(remaining_path, enum, resolved_path, &block) }
+          .to yield_successive_args(
+            [remaining_path, enum[2], resolved_path + ['2']]
+          )
+      end
+    end
   end
 end
