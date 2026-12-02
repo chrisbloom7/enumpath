@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A single-quoted bracket child is now taken literally, so a key that contains a dot can be addressed: `Enumpath.apply("['a.b']", { 'a.b' => 1 })` returns `[1]` instead of an empty result (#41).
+
 ## [0.4.0] - 2026-11-19
 
 ### Fixed

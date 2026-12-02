@@ -6,6 +6,8 @@ module Enumpath
     class NormalizedPath < Array
       FILTER_EXPRESSION_REGEX = /[\['](\??\(.*?\))[\]']/
       INDEX_NOTATION_REGEX = /#([0-9]+)/
+      QUOTED_CHILD_REGEX = /\['([^'\]]*)'\]/
+      QUOTED_PLACEHOLDER_REGEX = /\A#q([0-9]+)\z/
 
       # @param path (see Enumpath::Path#initialize)
       def initialize(path)
@@ -18,14 +20,21 @@ module Enumpath
         return path if path.is_a?(Array)
 
         normalized_path = path.dup
-        filter_expressions = remove_filter_expressions!(normalized_path)
-        replace_tokens!(normalized_path)
-        restore_filter_expressions!(normalized_path, filter_expressions)
-        remove_root!(normalized_path)
-        normalized_path = normalized_path.split(';') # Split into segment parts
+        quoted_children = tokenize!(normalized_path)
+        normalized_path = split_segments(normalized_path, quoted_children)
         normalized_path.reject! { |segment| segment.nil? || segment.size.zero? } # Remove blanks
         Enumpath.log('Path normalized') { { original: path, normalized: normalized_path } }
         normalized_path
+      end
+
+      # Rewrite the path string in place into `;`-separated segments. Returns the quoted children removed from it.
+      def tokenize!(path)
+        filter_expressions = remove_filter_expressions!(path)
+        quoted_children = remove_quoted_children!(path)
+        replace_tokens!(path)
+        restore_filter_expressions!(path, filter_expressions)
+        remove_root!(path)
+        quoted_children
       end
 
       # Move filter expressions (`[?(expr)]`) to the temporary array and replace with an index notation
@@ -36,6 +45,25 @@ module Enumpath
           "[##{filter_expressions.size - 1}]"
         end
         filter_expressions
+      end
+
+      # Move single-quoted bracket children (`['key']`) to the temporary array so that any `.`, `;` or `[` inside
+      # the key is taken literally
+      def remove_quoted_children!(path)
+        quoted_children = []
+        path.gsub!(QUOTED_CHILD_REGEX) do
+          quoted_children << Regexp.last_match(1)
+          "[#q#{quoted_children.size - 1}]"
+        end
+        quoted_children
+      end
+
+      # Split into segment parts, then put the quoted children back as whole segments
+      def split_segments(path, quoted_children)
+        path.split(';').map! do |segment|
+          match = QUOTED_PLACEHOLDER_REGEX.match(segment)
+          match ? quoted_children[match[1].to_i] : segment
+        end
       end
 
       def replace_tokens!(path)
