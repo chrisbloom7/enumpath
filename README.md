@@ -189,6 +189,8 @@ Syntax: `..`
 
 Applies the remaining path expression segments recursively to all members of the enumerable regardless of their nesting level, including the enumerable itself.
 
+There is no depth limit: data nested many thousands of levels deep works. Cyclic data is safe too: recursive descent does not descend into an enumerable it is already inside of, so for `h = { x: 1 }; h[:self] = h`, `Enumpath.apply('..x', h)` returns `[1]`, and `..*` returns `h[:x]` and `h[:self]` once each. Data that is referenced twice without a cycle is still visited at both places.
+
 ### Slice operator
 
 Syntax: `[start:end:step]`, `[start:]`, `[start:end]`, `[start::step]`, `[:end]`, `[:end:step]`, `[::step]`, ...
@@ -588,7 +590,6 @@ These are tracked as issues, and contributions are welcome.
 - A key whose value is `nil` returns the same empty result as a missing key ([issue 43](https://github.com/chrisbloom7/enumpath/issues/43)).
 - A negative slice step such as `[::-1]` matches nothing ([issue 44](https://github.com/chrisbloom7/enumpath/issues/44)).
 - Malformed paths are not rejected: `a[` is read as `a` ([issue 45](https://github.com/chrisbloom7/enumpath/issues/45)).
-- Recursive descent raises `SystemStackError` on data nested a few thousand levels deep ([issue 46](https://github.com/chrisbloom7/enumpath/issues/46)).
 - On Ruby 3.1 and earlier a regular expression in a filter can take exponential time to match, so only accept paths you trust. Ruby 3.2 and later stop it with [`:regexp_timeout`](#regexp_timeout) ([issue 60](https://github.com/chrisbloom7/enumpath/issues/60)).
 
 ## Alternatives
