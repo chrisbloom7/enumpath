@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A filter expression no longer splits on `&&`, `||` or a comparison operator inside a quoted string or a regular expression (#42). `[?(@.n == 'a && b')]` used to match nothing; it now matches members whose `n` is `"a && b"`, and `[?(@.n =~ /^(a||b)$/)]` is read as one regular expression.
+
 ## [0.4.0] - 2026-11-19
 
 ### Fixed
