@@ -14,8 +14,10 @@ module Enumpath
     # @param path [String, Array<String>] the path expression to apply to the enumerable, or an array of path segments
     # @raise [ArgumentError] if the path is neither a String nor an Array
     # @param result_type (see Enumpath::Results#initialize)
-    def initialize(path, result_type: nil)
+    # @param lenient [Boolean] whether to skip syntax validation for string paths
+    def initialize(path, result_type: nil, lenient: false)
       @path = path
+      @lenient = lenient
       normalize!
       @results = Enumpath::Results.new(result_type: result_type)
     end
@@ -69,7 +71,12 @@ module Enumpath
     # segments converted to strings and never touches the cache.
     def normalize!
       @path = case @path
-              when String then Enumpath.path_cache.get_or_set(@path) { Enumpath::Path::NormalizedPath.new(@path) }
+              when String
+                if @lenient
+                  Enumpath::Path::NormalizedPath.new(@path, lenient: true)
+                else
+                  Enumpath.path_cache.get_or_set(@path) { Enumpath::Path::NormalizedPath.new(@path) }
+                end
               when Array then Enumpath::Path::NormalizedPath.new(@path.map(&:to_s))
               else raise ArgumentError, 'path must be a String or an Array of path segments'
               end

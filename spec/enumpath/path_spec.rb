@@ -47,6 +47,26 @@ RSpec.describe Enumpath::Path do
       end
     end
 
+    context 'with malformed string paths' do
+      it 'raises Enumpath::PathError instead of normalizing them to a shorter path' do
+        ['a[', 'a]', "a['author", 'a[]', 'a...book', 'a.'].each do |malformed|
+          expect { described_class.new(malformed) }
+            .to raise_error(Enumpath::PathError), "expected #{malformed.inspect} to be rejected"
+        end
+      end
+
+      it 'allows an explicitly empty quoted child and a lone recursive descent operator' do
+        expect { described_class.new("$['']") }.not_to raise_error
+        expect { described_class.new('..') }.not_to raise_error
+      end
+
+      it 'can accept the historical normalization with lenient: true' do
+        enum = { a: 1 }
+        expect(Enumpath.apply('a[', enum, lenient: true)).to eq([1])
+        expect { Enumpath.apply('a[', enum) }.to raise_error(Enumpath::PathError)
+      end
+    end
+
     context 'path cache' do
       let(:uncached_path) { double('UncachedPath') }
 

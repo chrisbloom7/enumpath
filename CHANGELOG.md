@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Enumpath::PathError` and path syntax validation for unmatched quotes or brackets, empty brackets and empty trailing or repeated dot segments (#45). Pass `lenient: true` to `Enumpath.apply` for the historical normalization of an already-persisted malformed path.
+
+### Changed
+
+- **Breaking:** malformed string paths now raise `Enumpath::PathError` instead of being silently reinterpreted as shorter paths. Array paths are unchanged.
+
 ## [0.4.0] - 2026-11-19
 
 ### Fixed

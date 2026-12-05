@@ -2,6 +2,7 @@
 
 require 'enumpath/logger'
 require 'enumpath/operator'
+require 'enumpath/path_error'
 require 'enumpath/path'
 require 'enumpath/path_cache'
 require 'enumpath/regexp_parser'
@@ -62,6 +63,8 @@ module Enumpath
     #   behavior of version 0.1), or a callable `->(object, name) { ... }` that returns true to allow the call.
     #   Applies only to this call; a chained {Enumpath::Results#apply} uses the default unless the option is passed
     #   again. See {Enumpath::Resolver::Property}.
+    # @option options [true, false] :lenient (false) Accept malformed string paths using the historical normalization
+    #   instead of raising {Enumpath::PathError}. Intended for paths persisted before validation was added.
     # @option options [Numeric, nil] :regexp_timeout (1.0) The most seconds a regular expression in a filter may take to
     #   match, or nil for no limit. A match that runs out of time does not match, and so do the regular expressions
     #   after it in the same call. Needs Ruby 3.2 or later; older Rubies ignore it. See
@@ -74,7 +77,9 @@ module Enumpath
         logger.level = 0 if verbose
         Enumpath::Resolver::Property.with_policy(options[:property_resolver]) do
           Enumpath::RegexpTimeout.with_limit(options.fetch(:regexp_timeout, Enumpath::RegexpTimeout::DEFAULT)) do
-            Enumpath::Path.new(path, result_type: options[:result_type]).apply(enum)
+            path_options = { result_type: options[:result_type] }
+            path_options[:lenient] = options[:lenient] if options.key?(:lenient)
+            Enumpath::Path.new(path, **path_options).apply(enum)
           end
         end
       end
