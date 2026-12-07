@@ -541,6 +541,18 @@ A match that runs out of time does not match, and neither does any regular expre
 
 This needs Ruby 3.2 or later, which added the `timeout` argument to `Regexp.new`. On older Rubies the option is accepted and ignored, and a hostile pattern can still hang the process, so only accept paths from sources you trust. The option applies to a single call; a chained `results.apply(...)` uses the default limit unless you pass the option again.
 
+### :lenient
+
+String paths are checked for unmatched quotes and square brackets, empty brackets, and empty trailing or repeated dot segments before normalization. A malformed path raises `Enumpath::PathError < ArgumentError` instead of quietly becoming a shorter valid path. Array paths are already segmented and are not checked.
+
+Pass `lenient: true` to keep the historical normalization for a persisted path that was accepted before this validation:
+
+```ruby
+Enumpath.apply('a[', { a: 1 }, lenient: true) # => [1]
+```
+
+The option applies to one call and does not disable operator-level validation of filters or expressions.
+
 ### :verbose
 
 Seeing how your path expression is being applied to an enumerable can be helpful in understanding the path expression syntax. Enumpath has a built-in logger to assist with this. It can be enabled by simply passing `verbose: true` as an option on `Enumpath.apply`. By default this will log debugging information to STDOUT, however you can provide your own logger.
@@ -622,7 +634,6 @@ These are tracked as issues, and contributions are welcome.
 - `&&` and `||` inside a quoted string in a filter expression split the expression ([issue 42](https://github.com/chrisbloom7/enumpath/issues/42)).
 - A key whose value is `nil` returns the same empty result as a missing key ([issue 43](https://github.com/chrisbloom7/enumpath/issues/43)).
 - A negative slice step such as `[::-1]` matches nothing ([issue 44](https://github.com/chrisbloom7/enumpath/issues/44)).
-- Malformed paths are not rejected: `a[` is read as `a` ([issue 45](https://github.com/chrisbloom7/enumpath/issues/45)).
 - Recursive descent raises `SystemStackError` on data nested a few thousand levels deep ([issue 46](https://github.com/chrisbloom7/enumpath/issues/46)).
 - On Ruby 3.1 and earlier a regular expression in a filter can take exponential time to match, so only accept paths you trust. Ruby 3.2 and later stop it with [`:regexp_timeout`](#regexp_timeout) ([issue 60](https://github.com/chrisbloom7/enumpath/issues/60)).
 

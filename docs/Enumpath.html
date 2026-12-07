@@ -81,7 +81,7 @@
   <dl>
     <dt>Defined in:</dt>
     <dd>lib/enumpath.rb<span class="defines">,<br>
-  lib/enumpath/path.rb,<br> lib/enumpath/logger.rb,<br> lib/enumpath/results.rb,<br> lib/enumpath/version.rb,<br> lib/enumpath/operator.rb,<br> lib/enumpath/path_cache.rb,<br> lib/enumpath/operator/base.rb,<br> lib/enumpath/regexp_parser.rb,<br> lib/enumpath/operator/child.rb,<br> lib/enumpath/operator/slice.rb,<br> lib/enumpath/operator/union.rb,<br> lib/enumpath/regexp_timeout.rb,<br> lib/enumpath/resolver/simple.rb,<br> lib/enumpath/operator/wildcard.rb,<br> lib/enumpath/resolver/property.rb,<br> lib/enumpath/path/normalized_path.rb,<br> lib/enumpath/resolver/object_inspector.rb,<br> lib/enumpath/operator/filter_expression.rb,<br> lib/enumpath/operator/recursive_descent.rb,<br> lib/enumpath/operator/subscript_expression.rb</span>
+  lib/enumpath/path.rb,<br> lib/enumpath/logger.rb,<br> lib/enumpath/results.rb,<br> lib/enumpath/version.rb,<br> lib/enumpath/operator.rb,<br> lib/enumpath/path_cache.rb,<br> lib/enumpath/path_error.rb,<br> lib/enumpath/operator/base.rb,<br> lib/enumpath/regexp_parser.rb,<br> lib/enumpath/operator/child.rb,<br> lib/enumpath/operator/slice.rb,<br> lib/enumpath/operator/union.rb,<br> lib/enumpath/regexp_timeout.rb,<br> lib/enumpath/resolver/simple.rb,<br> lib/enumpath/operator/wildcard.rb,<br> lib/enumpath/resolver/property.rb,<br> lib/enumpath/path/normalized_path.rb,<br> lib/enumpath/resolver/object_inspector.rb,<br> lib/enumpath/operator/filter_expression.rb,<br> lib/enumpath/operator/recursive_descent.rb,<br> lib/enumpath/operator/subscript_expression.rb</span>
 
 </dd>
   </dl>
@@ -106,7 +106,7 @@
     
   
     
-      <strong class="classes">Classes:</strong> <span class='object_link'><a href="Enumpath/Path.html" title="Enumpath::Path (class)">Path</a></span>, <span class='object_link'><a href="Enumpath/PathCache.html" title="Enumpath::PathCache (class)">PathCache</a></span>, <span class='object_link'><a href="Enumpath/Results.html" title="Enumpath::Results (class)">Results</a></span>
+      <strong class="classes">Classes:</strong> <span class='object_link'><a href="Enumpath/Path.html" title="Enumpath::Path (class)">Path</a></span>, <span class='object_link'><a href="Enumpath/PathCache.html" title="Enumpath::PathCache (class)">PathCache</a></span>, <span class='object_link'><a href="Enumpath/PathError.html" title="Enumpath::PathError (class)">PathError</a></span>, <span class='object_link'><a href="Enumpath/Results.html" title="Enumpath::Results (class)">Results</a></span>
     
   
 </p>
@@ -261,15 +261,15 @@ with <span class='object_link'><a href="#verbose=-class_method" title="Enumpath.
       <pre class="lines">
 
 
-43
 44
 45
 46
 47
-48</pre>
+48
+49</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/enumpath.rb', line 43</span>
+      <pre class="code"><span class="info file"># File 'lib/enumpath.rb', line 44</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_verbose'>verbose</span>
   <span class='kw'>return</span> <span class='ivar'>@verbose</span> <span class='kw'>if</span> <span class='ivar'>@verbose_overrides</span><span class='period'>.</span><span class='id identifier rubyid_zero?'>zero?</span>
@@ -387,6 +387,22 @@ again. See <span class='object_link'><a href="Enumpath/Resolver/Property.html" t
         </li>
       
         <li>
+          <span class="name">:lenient</span>
+          <span class="type">(<tt>true</tt>, <tt>false</tt>)</span>
+          <span class="default">
+            
+              &mdash; default:
+              <tt>false</tt>
+            
+          </span>
+          
+            &mdash; <div class='inline'><p>Accept malformed string paths using the historical normalization
+instead of raising <span class='object_link'><a href="Enumpath/PathError.html" title="Enumpath::PathError (class)">PathError</a></span>. Intended for paths persisted before validation was added.</p>
+</div>
+          
+        </li>
+      
+        <li>
           <span class="name">:regexp_timeout</span>
           <span class="type">(<tt>Numeric</tt>, <tt>nil</tt>)</span>
           <span class="default">
@@ -432,26 +448,30 @@ a positive number</p>
       <pre class="lines">
 
 
-72
-73
-74
 75
 76
 77
 78
 79
 80
-81</pre>
+81
+82
+83
+84
+85
+86</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/enumpath.rb', line 72</span>
+      <pre class="code"><span class="info file"># File 'lib/enumpath.rb', line 75</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_apply'>apply</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='comma'>,</span> <span class='id identifier rubyid_enum'>enum</span><span class='comma'>,</span> <span class='id identifier rubyid_options'>options</span> <span class='op'>=</span> <span class='lbrace'>{</span><span class='rbrace'>}</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_with_verbose'>with_verbose</span><span class='lparen'>(</span><span class='id identifier rubyid_options'>options</span><span class='lbracket'>[</span><span class='symbol'>:verbose</span><span class='rbracket'>]</span><span class='rparen'>)</span> <span class='kw'>do</span>
     <span class='id identifier rubyid_logger'>logger</span><span class='period'>.</span><span class='id identifier rubyid_level'>level</span> <span class='op'>=</span> <span class='int'>0</span> <span class='kw'>if</span> <span class='id identifier rubyid_verbose'>verbose</span>
     <span class='const'><span class='object_link'><a href="" title="Enumpath (module)">Enumpath</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/Resolver.html" title="Enumpath::Resolver (module)">Resolver</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/Resolver/Property.html" title="Enumpath::Resolver::Property (class)">Property</a></span></span><span class='period'>.</span><span class='id identifier rubyid_with_policy'>with_policy</span><span class='lparen'>(</span><span class='id identifier rubyid_options'>options</span><span class='lbracket'>[</span><span class='symbol'>:property_resolver</span><span class='rbracket'>]</span><span class='rparen'>)</span> <span class='kw'>do</span>
       <span class='const'><span class='object_link'><a href="" title="Enumpath (module)">Enumpath</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/RegexpTimeout.html" title="Enumpath::RegexpTimeout (module)">RegexpTimeout</a></span></span><span class='period'>.</span><span class='id identifier rubyid_with_limit'>with_limit</span><span class='lparen'>(</span><span class='id identifier rubyid_options'>options</span><span class='period'>.</span><span class='id identifier rubyid_fetch'>fetch</span><span class='lparen'>(</span><span class='symbol'>:regexp_timeout</span><span class='comma'>,</span> <span class='const'><span class='object_link'><a href="" title="Enumpath (module)">Enumpath</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/RegexpTimeout.html" title="Enumpath::RegexpTimeout (module)">RegexpTimeout</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/RegexpTimeout.html#DEFAULT-constant" title="Enumpath::RegexpTimeout::DEFAULT (constant)">DEFAULT</a></span></span><span class='rparen'>)</span><span class='rparen'>)</span> <span class='kw'>do</span>
-        <span class='const'><span class='object_link'><a href="" title="Enumpath (module)">Enumpath</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/Path.html" title="Enumpath::Path (class)">Path</a></span></span><span class='period'>.</span><span class='id identifier rubyid_new'><span class='object_link'><a href="Enumpath/Path.html#initialize-instance_method" title="Enumpath::Path#initialize (method)">new</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='comma'>,</span> <span class='label'>result_type:</span> <span class='id identifier rubyid_options'>options</span><span class='lbracket'>[</span><span class='symbol'>:result_type</span><span class='rbracket'>]</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_apply'><span class='object_link'><a href="Enumpath/Path.html#apply-instance_method" title="Enumpath::Path#apply (method)">apply</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_enum'>enum</span><span class='rparen'>)</span>
+        <span class='id identifier rubyid_path_options'>path_options</span> <span class='op'>=</span> <span class='lbrace'>{</span> <span class='label'>result_type:</span> <span class='id identifier rubyid_options'>options</span><span class='lbracket'>[</span><span class='symbol'>:result_type</span><span class='rbracket'>]</span> <span class='rbrace'>}</span>
+        <span class='id identifier rubyid_path_options'>path_options</span><span class='lbracket'>[</span><span class='symbol'>:lenient</span><span class='rbracket'>]</span> <span class='op'>=</span> <span class='id identifier rubyid_options'>options</span><span class='lbracket'>[</span><span class='symbol'>:lenient</span><span class='rbracket'>]</span> <span class='kw'>if</span> <span class='id identifier rubyid_options'>options</span><span class='period'>.</span><span class='id identifier rubyid_key?'>key?</span><span class='lparen'>(</span><span class='symbol'>:lenient</span><span class='rparen'>)</span>
+        <span class='const'><span class='object_link'><a href="" title="Enumpath (module)">Enumpath</a></span></span><span class='op'>::</span><span class='const'><span class='object_link'><a href="Enumpath/Path.html" title="Enumpath::Path (class)">Path</a></span></span><span class='period'>.</span><span class='id identifier rubyid_new'><span class='object_link'><a href="Enumpath/Path.html#initialize-instance_method" title="Enumpath::Path#initialize (method)">new</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_path_options'>path_options</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_apply'><span class='object_link'><a href="Enumpath/Path.html#apply-instance_method" title="Enumpath::Path#apply (method)">apply</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_enum'>enum</span><span class='rparen'>)</span>
       <span class='kw'>end</span>
     <span class='kw'>end</span>
   <span class='kw'>end</span>
@@ -466,9 +486,9 @@ a positive number</p>
 </div>
 
       <div id="footer">
-  Generated on Thu Nov 19 16:01:20 2026 by
+  Generated on Sat Dec  5 11:29:06 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-3.4.7).
+  0.9.45 (ruby-2.6.10).
 </div>
 
     </div>
