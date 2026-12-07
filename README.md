@@ -2,6 +2,41 @@
 
 Navigate nested Ruby objects with JSONPath-style path expressions, safely by default.
 
+## Quickstart
+
+Add the gem (`bundle add enumpath`, or `gem install enumpath`), then pass a path and your data to `Enumpath.apply`:
+
+```ruby
+require 'enumpath'
+
+data = { pets: { cats: [{ name: 'Tom', age: 12 }, { name: 'Kit', age: 3 }], dogs: [{ name: 'Rex', age: 11 }] } }
+
+Enumpath.apply('pets.cats.0.name', data)       # => ["Tom"]
+Enumpath.apply('pets[cats,dogs].*.name', data) # => ["Tom", "Kit", "Rex"]
+Enumpath.apply('..[?(@.age > 10)].name', data) # => ["Tom", "Rex"]
+```
+
+The result is always an array of matches, empty if nothing matched.
+
+## Contents
+
+- [Introduction](#introduction)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Object traversal](#object-traversal)
+- [Operator Reference](#operator-reference)
+- [Usage Examples](#usage-examples)
+- [Options](#options)
+- [Path normalization](#path-normalization)
+- [Thread safety](#thread-safety)
+- [Deviations from the Original JSONPath Spec](#deviations-from-the-original-jsonpath-spec)
+- [Known limitations](#known-limitations)
+- [Alternatives](#alternatives)
+- [Requirements](#requirements)
+- [Development](#development)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Introduction
 
 Enumpath lets you describe a path through nested Ruby objects as a string, using [JSONPath][jsonpath]-style syntax, and pull out whatever it matches. It works on the data you actually have in memory: hashes with symbol, string or integer keys, arrays, `Struct`s, plain Ruby objects and `OpenStruct`s, in any mix. It is like Ruby's native `dig`, but a path is a plain string that can use wildcards, filters, slices and recursive descent, so it can live in configuration or a database and change without a deploy. (`dig(*keys)` also takes keys at runtime, but only as a fixed chain: it can't say "every item" or "items where the price is over 100".) That makes it a good fit for flexible ETL (Extract, Transform, Load) processes and anywhere else a path should be data instead of code.
@@ -622,6 +657,8 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at [chrisbloom7/enumpath][enumpath-gh]. Please read [CONTRIBUTING.md][contributing] for details on our code of conduct, and the process for submitting pull requests to us.
+
+This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). For questions and help see [SUPPORT.md](SUPPORT.md), and to report a security vulnerability privately see [SECURITY.md](SECURITY.md).
 
 ## Versioning
 
