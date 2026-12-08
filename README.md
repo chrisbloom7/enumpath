@@ -2,6 +2,41 @@
 
 Navigate nested Ruby objects with JSONPath-style path expressions, safely by default.
 
+## Quickstart
+
+Add the gem (`bundle add enumpath`, or `gem install enumpath`), then pass a path and your data to `Enumpath.apply`:
+
+```ruby
+require 'enumpath'
+
+data = { pets: { cats: [{ name: 'Tom', age: 12 }, { name: 'Kit', age: 3 }], dogs: [{ name: 'Rex', age: 11 }] } }
+
+Enumpath.apply('pets.cats.0.name', data)       # => ["Tom"]
+Enumpath.apply('pets[cats,dogs].*.name', data) # => ["Tom", "Kit", "Rex"]
+Enumpath.apply('..[?(@.age > 10)].name', data) # => ["Tom", "Rex"]
+```
+
+The result is always an array of matches, empty if nothing matched.
+
+## Contents
+
+- [Introduction](#introduction)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Object traversal](#object-traversal)
+- [Operator Reference](#operator-reference)
+- [Usage Examples](#usage-examples)
+- [Options](#options)
+- [Path normalization](#path-normalization)
+- [Thread safety](#thread-safety)
+- [Deviations from the Original JSONPath Spec](#deviations-from-the-original-jsonpath-spec)
+- [Known limitations](#known-limitations)
+- [Alternatives](#alternatives)
+- [Requirements](#requirements)
+- [Development](#development)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Introduction
 
 Enumpath lets you describe a path through nested Ruby objects as a string, using [JSONPath][jsonpath]-style syntax, and pull out whatever it matches. It works on the data you actually have in memory: hashes with symbol, string or integer keys, arrays, `Struct`s, plain Ruby objects and `OpenStruct`s, in any mix. It is like Ruby's native `dig`, but a path is a plain string that can use wildcards, filters, slices and recursive descent, so it can live in configuration or a database and change without a deploy. (`dig(*keys)` also takes keys at runtime, but only as a fixed chain: it can't say "every item" or "items where the price is over 100".) That makes it a good fit for flexible ETL (Extract, Transform, Load) processes and anywhere else a path should be data instead of code.
@@ -189,11 +224,15 @@ Syntax: `..`
 
 Applies the remaining path expression segments recursively to all members of the enumerable regardless of their nesting level, including the enumerable itself.
 
+There is no depth limit: data nested many thousands of levels deep works. Cyclic data is safe too: recursive descent does not descend into an enumerable it is already inside of, so for `h = { x: 1 }; h[:self] = h`, `Enumpath.apply('..x', h)` returns `[1]`, and `..*` returns `h[:x]` and `h[:self]` once each. Data that is referenced twice without a cycle is still visited at both places.
+
 ### Slice operator
 
 Syntax: `[start:end:step]`, `[start:]`, `[start:end]`, `[start::step]`, `[:end]`, `[:end:step]`, `[::step]`, ...
 
 The slice operator selects a range of elements like Ruby's _`start...end`_ literal, excluding the end value, and then selects each _step_ items. The _start_, _end_, and _step_ arguments default to `0`, `Enumerable#length`, and `1` respectively. The remaining path expression segments are passed to each member whose index is included by the slice operator.
+
+Negative steps, such as `[::-1]`, are not supported and raise `ArgumentError`. Reverse iteration is not implemented.
 
 The operator accepts a mixed bag of argument combinations. For instance, these are all valid slice operators:
 
@@ -583,12 +622,9 @@ To save a little bit of time on consecutive calls Enumpath caches the normalized
 
 These are tracked as issues, and contributions are welcome.
 
-- A quoted bracket child cannot contain a dot: `['a.b']` matches nothing ([issue 41](https://github.com/chrisbloom7/enumpath/issues/41)).
-- `&&` and `||` inside a quoted string in a filter expression split the expression ([issue 42](https://github.com/chrisbloom7/enumpath/issues/42)).
+- A filter expression can only test a direct child of each member: `[?(@.a.b == 1)]` matches nothing, even when `a.b` is `1` (noted in [issue 42](https://github.com/chrisbloom7/enumpath/issues/42)).
 - A key whose value is `nil` returns the same empty result as a missing key ([issue 43](https://github.com/chrisbloom7/enumpath/issues/43)).
-- A negative slice step such as `[::-1]` matches nothing ([issue 44](https://github.com/chrisbloom7/enumpath/issues/44)).
 - Malformed paths are not rejected: `a[` is read as `a` ([issue 45](https://github.com/chrisbloom7/enumpath/issues/45)).
-- Recursive descent raises `SystemStackError` on data nested a few thousand levels deep ([issue 46](https://github.com/chrisbloom7/enumpath/issues/46)).
 - On Ruby 3.1 and earlier a regular expression in a filter can take exponential time to match, so only accept paths you trust. Ruby 3.2 and later stop it with [`:regexp_timeout`](#regexp_timeout) ([issue 60](https://github.com/chrisbloom7/enumpath/issues/60)).
 
 ## Alternatives
@@ -622,6 +658,8 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at [chrisbloom7/enumpath][enumpath-gh]. Please read [CONTRIBUTING.md][contributing] for details on our code of conduct, and the process for submitting pull requests to us.
+
+This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). For questions and help see [SUPPORT.md](SUPPORT.md), and to report a security vulnerability privately see [SECURITY.md](SECURITY.md).
 
 ## Versioning
 

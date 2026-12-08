@@ -69,7 +69,7 @@ RSpec.describe Enumpath::Path do
     let(:workers) { %w[Barry Kari Larry Laurie] }
 
     it 'calls #trace with the normalized path and the enumerable' do
-      expect(subject).to receive(:trace).with(normalized_path, enum)
+      expect(subject).to receive(:trace).with(normalized_path, enum, [], 0, {})
       subject.apply(enum)
     end
 
@@ -80,6 +80,77 @@ RSpec.describe Enumpath::Path do
     it 'clears the results between calls' do
       subject.apply(enum)
       expect { subject.apply({}) }.to change { subject.results.empty? }.from(false).to(true)
+    end
+
+    context 'with deeply nested data' do
+      let(:depth) { 5_000 }
+      let(:enum) do
+        root = {}
+        depth.times.reduce(root) { |hash, _| hash['a'] = {} }['x'] = 1
+        root
+      end
+
+      it 'applies recursive descent without overflowing the stack' do
+        expect(described_class.new('..x').apply(enum)).to eq([1])
+      end
+
+      it 'applies a long chain of child segments without overflowing the stack' do
+        expect(described_class.new(['a'] * depth + ['x']).apply(enum)).to eq([1])
+      end
+
+      it 'resolves the full path' do
+        path = described_class.new('..x', result_type: :path).apply(enum).first
+        expect(path).to eq("$#{"['a']" * depth}['x']")
+      end
+    end
+
+    context 'when the data is traced with a stack instead of recursion' do
+      let(:enum) do
+        { store: { book: [{ title: 'A', price: 8, tags: %w[x y] }, { title: 'B', price: 12, tags: [] }],
+                   bicycle: { color: 'red', price: 19.95 } } }
+      end
+      let(:paths) do
+        ['$..price', '$..*', '$.store..tags[*]', '$..book[?(@.price > 10)].title', '$..[0,1]', '$.store.*..price']
+      end
+
+      it 'returns the same results in the same order' do
+        expected = paths.map { |path| described_class.new(path, result_type: :path).apply(enum).to_a }
+        stub_const('Enumpath::Path::MAX_RECURSION_DEPTH', 0)
+        expect(paths.map { |path| described_class.new(path, result_type: :path).apply(enum).to_a }).to eq(expected)
+      end
+    end
+
+    [200, 0].each do |max_depth|
+      context "with cyclic data (MAX_RECURSION_DEPTH #{max_depth})" do
+        before { stub_const('Enumpath::Path::MAX_RECURSION_DEPTH', max_depth) }
+
+        it 'does not descend into a hash that recursive descent is already inside of' do
+          hash = { x: 1 }
+          hash[:self] = hash
+          expect(described_class.new('..x', result_type: :path).apply(hash)).to eq(["$['x']"])
+          expect(described_class.new('..*', result_type: :path).apply(hash)).to eq(["$['x']", "$['self']"])
+        end
+
+        it 'does not descend into an array that recursive descent is already inside of' do
+          outer = [1]
+          inner = [2, outer]
+          outer << inner
+          expect(described_class.new('..*', result_type: :path).apply(outer))
+            .to eq(['$[0]', '$[1]', '$[1][0]', '$[1][1]'])
+        end
+
+        it 'still visits data that is referenced twice without a cycle' do
+          shared = { k: 1 }
+          expect(described_class.new('..k', result_type: :path).apply({ l: shared, r: shared }))
+            .to eq(["$['l']['k']", "$['r']['k']"])
+        end
+
+        it 'follows an explicit path around a cycle' do
+          hash = { x: 1 }
+          hash[:self] = hash
+          expect(described_class.new('$.self.self.x').apply(hash)).to eq([1])
+        end
+      end
     end
   end
 end

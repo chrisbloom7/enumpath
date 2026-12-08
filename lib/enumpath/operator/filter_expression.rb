@@ -6,8 +6,11 @@ module Enumpath
     # syntax and examples
     class FilterExpression < Base
       COMPARISON_OPERATOR_REGEX = /(==|!=|>=|<=|<=>|>|<|=~|!~)/
-      LOGICAL_OPERATORS_REGEX = /(&&)|(\|\|)/
       OPERATOR_REGEX = /^\?\((.*)\)$/
+      # A quoted string, or a regular expression literal that follows `=~` or `!~`
+      LITERAL_REGEX = %r{'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[=!]~\s*(?:/(?:\\.|[^/\\])*/|%r\{(?:\\.|[^\}\\])*\})[a-z]*}
+      # An `&&` or `||`, or the text between two of them
+      LOGICAL_TOKEN_REGEX = /&&|\|\||(?:#{LITERAL_REGEX}|[^&|]|&(?!&)|\|(?!\|))+/.freeze
 
       class << self
         # Whether the operator matches {Enumpath::Operator::FilterExpression::OPERATOR_REGEX}
@@ -30,11 +33,17 @@ module Enumpath
       def apply(remaining_path, enum, resolved_path, &block)
         Enumpath.log('Evaluating filter expression') { { expression: operator, to: enum } }
         _match, unpacked_operator = OPERATOR_REGEX.match(operator).to_a
-        expressions = unpacked_operator.split(LOGICAL_OPERATORS_REGEX).map(&:strip)
+        expressions = split_logical(unpacked_operator)
         keys(enum).each { |key| apply_to_key(key, expressions, remaining_path, enum, resolved_path, &block) }
       end
 
       private
+
+      # Splits on `&&` and `||`, keeping the operators in the result, but not inside a quoted string or inside a
+      # regular expression literal
+      def split_logical(expression)
+        expression.scan(LOGICAL_TOKEN_REGEX).map(&:strip)
+      end
 
       def apply_to_key(key, expressions, remaining_path, enum, resolved_path)
         value = Enumpath::Resolver::Simple.resolve(key, enum)
@@ -59,7 +68,7 @@ module Enumpath
       end
 
       def evaluate(expression, enum, resolved, logical_operator = nil, running_result = nil)
-        property, operator, operand = expression.split(COMPARISON_OPERATOR_REGEX).map(&:strip)
+        property, operator, operand = expression.split(COMPARISON_OPERATOR_REGEX, 2).map(&:strip)
         value = resolved ? resolve_once(resolved, property, enum) : resolve(property, enum)
         expression_result = test(operator, operand, value)
         Enumpath.log('Evaluated filter') do

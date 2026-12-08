@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Negative slice steps now raise `ArgumentError` instead of silently selecting no values.
+- A filter expression no longer splits on `&&`, `||` or a comparison operator inside a quoted string or a regular expression (#42). `[?(@.n == 'a && b')]` used to match nothing; it now matches members whose `n` is `"a && b"`, and `[?(@.n =~ /^(a||b)$/)]` is read as one regular expression.
+- Recursive descent (`..`) works on data nested thousands of levels deep (#46). It used to raise `SystemStackError`, which `rescue => e` does not catch, at about 2,000 levels; a long chain of child segments did the same. On cyclic data, such as a hash that contains itself, `..` used to recurse until it raised `SystemStackError`; it now skips an enumerable that it is already inside of, so `..x` on `h = { x: 1 }; h[:self] = h` returns `[1]`.
 - A single-quoted bracket child is now taken literally, so a key that contains a dot can be addressed: `Enumpath.apply("['a.b']", { 'a.b' => 1 })` returns `[1]` instead of an empty result (#41).
 
 ## [0.4.0] - 2026-11-19
