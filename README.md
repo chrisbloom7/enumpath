@@ -621,7 +621,7 @@ To save a little bit of time on consecutive calls Enumpath caches the normalized
 These are tracked as issues, and contributions are welcome.
 
 - A quoted bracket child cannot contain a dot: `['a.b']` matches nothing ([issue 41](https://github.com/chrisbloom7/enumpath/issues/41)).
-- `&&` and `||` inside a quoted string in a filter expression split the expression ([issue 42](https://github.com/chrisbloom7/enumpath/issues/42)).
+- A filter expression can only test a direct child of each member: `[?(@.a.b == 1)]` matches nothing, even when `a.b` is `1` (noted in [issue 42](https://github.com/chrisbloom7/enumpath/issues/42)).
 - A key whose value is `nil` returns the same empty result as a missing key ([issue 43](https://github.com/chrisbloom7/enumpath/issues/43)).
 - Malformed paths are not rejected: `a[` is read as `a` ([issue 45](https://github.com/chrisbloom7/enumpath/issues/45)).
 - Recursive descent raises `SystemStackError` on data nested a few thousand levels deep ([issue 46](https://github.com/chrisbloom7/enumpath/issues/46)).
