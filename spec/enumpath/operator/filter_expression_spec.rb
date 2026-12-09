@@ -220,6 +220,28 @@ RSpec.describe Enumpath::Operator::FilterExpression do
         end
       end
 
+      context 'when a key contains a dot' do
+        let(:enum) { [{ 'a.b' => 1 }, { a: { b: 2 } }] }
+        let(:operator) { '?(@.a.b == 1)' }
+
+        it 'still matches the literal key, as a direct child did before' do
+          expect { |block| subject[block] }.to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']]
+          )
+        end
+      end
+
+      context 'when a child on the path is nil and the last segment is a reader' do
+        let(:enum) { [{ a: nil }] }
+        let(:operator) { '?(@.a.nil?)' }
+
+        it 'resolves the reader against the nil value' do
+          expect { |block| subject[block] }.to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']]
+          )
+        end
+      end
+
       context 'when the nested member is a property rather than a key' do
         let(:members) { [Struct.new(:a).new(Struct.new(:b).new(1)), Struct.new(:a).new(Struct.new(:b).new(2))] }
         let(:enum) { members }
