@@ -176,6 +176,63 @@ RSpec.describe Enumpath::Operator::FilterExpression do
       end
     end
 
+    context 'when the expression compares a nested child path' do
+      let(:enum) { [{ a: { b: 1 } }, { a: { b: 2 } }, { a: {} }, { a: 1 }, {}] }
+
+      context 'when the operator is `==`' do
+        let(:operator) { '?(@.a.b == 1)' }
+
+        it 'yields only the member whose nested value matches' do
+          expect { |block| subject[block] }.to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']]
+          )
+        end
+      end
+
+      context 'when the nested path is three keys deep' do
+        let(:enum) { [{ a: { b: { c: 'x' } } }, { a: { b: { c: 'y' } } }] }
+        let(:operator) { '?(@.a.b.c == \'x\')' }
+
+        it 'yields the member whose nested value matches' do
+          expect { |block| subject[block] }.to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']]
+          )
+        end
+      end
+
+      context 'when a key on the nested path is missing' do
+        let(:enum) { [{ a: {} }, {}] }
+        let(:operator) { '?(@.a.b == 1)' }
+
+        it 'does not yield and does not raise' do
+          expect { |block| subject[block] }.not_to yield_control
+        end
+      end
+
+      context 'when a logical operator repeats the nested path' do
+        let(:enum) { [{ a: { b: 2 } }, { a: { b: 5 } }] }
+        let(:operator) { '?(@.a.b > 1 && @.a.b < 3)' }
+
+        it 'resolves the nested path and applies both comparisons' do
+          expect { |block| subject[block] }.to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']]
+          )
+        end
+      end
+
+      context 'when the nested member is a property rather than a key' do
+        let(:members) { [Struct.new(:a).new(Struct.new(:b).new(1)), Struct.new(:a).new(Struct.new(:b).new(2))] }
+        let(:enum) { members }
+        let(:operator) { '?(@.a.b == 1)' }
+
+        it 'resolves each segment the same way a child path does' do
+          expect { |block| subject[block] }.to yield_successive_args(
+            [remaining_path, enum[0], resolved_path + ['0']]
+          )
+        end
+      end
+    end
+
     context 'when the expression does not include a comparison operator' do
       let(:operator) { '?(@.in_stock)' }
       let(:book1) { { in_stock: 'yes!' } }

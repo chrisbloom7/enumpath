@@ -68,6 +68,11 @@ RSpec.describe Enumpath do
       end
     end
 
+    it 'matches a filter expression on a nested child path' do
+      enum = [{ a: { b: 1 } }, { a: { b: 2 } }]
+      expect(Enumpath.apply('[?(@.a.b == 1)]', enum)).to eq([{ a: { b: 1 } }])
+    end
+
     it 'passes the path argument through to Enumpath::Path#new' do
       expect(Enumpath::Path).to receive(:new).with(path, anything).and_call_original
       Enumpath.apply(path, enum)

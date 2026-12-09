@@ -82,12 +82,21 @@ module Enumpath
         resolved.fetch(property) { resolved[property] = resolve(property, enum) }
       end
 
+      # Resolves a property against a member of the enumerable. A dotted child path such as `@.a.b` is resolved one
+      # segment at a time, so it reads the same nested value a child path in the main path expression would.
       def resolve(property, enum)
         return enum if property == '@'
 
-        value = Enumpath::Resolver::Simple.resolve(property.gsub(/^@\./, ''), enum)
-        value = Enumpath::Resolver::Property.resolve(property.gsub(/^@\./, ''), enum) if value.nil?
-        value
+        property.sub(/\A@\./, '').split('.').reduce(enum) do |value, segment|
+          break nil if value.nil?
+
+          resolve_segment(segment, value)
+        end
+      end
+
+      def resolve_segment(segment, value)
+        resolved = Enumpath::Resolver::Simple.resolve(segment, value)
+        resolved.nil? ? Enumpath::Resolver::Property.resolve(segment, value) : resolved
       end
 
       def test(operator, operand, value)
