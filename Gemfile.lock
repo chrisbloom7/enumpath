@@ -16,7 +16,6 @@ GEM
     logger (1.7.0)
     method_source (1.0.0)
     null-logger (0.1.7)
-    ostruct (0.6.3)
     pry (0.13.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
@@ -53,7 +52,6 @@ PLATFORMS
 DEPENDENCIES
   enumpath!
   null-logger (~> 0.1)
-  ostruct
   pry-byebug (~> 3.9)
   rake (~> 13.0)
   redcarpet (~> 3.5)
