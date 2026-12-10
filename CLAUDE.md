@@ -18,8 +18,8 @@ bundle exec ruby benchmarks/baseline.rb [--json F | --compare F]   # perf scenar
 
 `rubocop` is not in the main bundle (it needs Ruby >= 2.7); it lives in `gemfiles/rubocop.gemfile`, which the
 CI `lint` job uses (run it locally with the `BUNDLE_GEMFILE=` command above, on Ruby >= 2.7). Config: line
-length 120, specs exempt from BlockLength; `.rubocop_todo.yml` parks existing offenses (fix those rather
-than adding new entries).
+length 120, specs exempt from BlockLength, `Metrics/ClassLength` disabled; `.rubocop_todo.yml` parks existing
+offenses (fix those rather than adding new entries).
 
 ## Architecture
 
