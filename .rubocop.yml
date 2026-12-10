@@ -11,6 +11,9 @@ Metrics/BlockLength:
   - '**/*.rake'
   - 'spec/**/*.rb'
 
+Metrics/ClassLength:
+  Enabled: false
+
 Layout/LineLength:
   AllowCopDirectives: true
   Max: 120
