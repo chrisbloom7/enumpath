@@ -32,7 +32,7 @@ RSpec.describe Enumpath::Path::NormalizedPath do
       end
 
       it 'normalizes child bracket operators' do
-        expect(described_class.new('$[a][\'b\']["c"]')).to eq(['a', 'b', '"c"'])
+        expect(described_class.new('$[a][\'b\']["c"]')).to eq(%w[a b c])
       end
 
       it 'takes a single-quoted bracket child literally, even when it contains a dot' do
