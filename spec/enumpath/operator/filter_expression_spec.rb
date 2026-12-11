@@ -242,6 +242,32 @@ RSpec.describe Enumpath::Operator::FilterExpression do
         end
       end
 
+      context 'when a single-segment path misses on a computed reader' do
+        let(:member_class) do
+          Class.new do
+            attr_reader :reads
+
+            def initialize
+              @reads = 0
+            end
+
+            def a
+              @reads += 1
+              nil
+            end
+          end
+        end
+
+        let(:member) { member_class.new }
+        let(:enum) { [member] }
+        let(:operator) { '?(@.a == 1)' }
+
+        it 'reads the property once instead of resolving the same segment again' do
+          expect(Enumpath.apply('[?(@.a == 1)]', enum, property_resolver: :readers)).to eq([])
+          expect(member.reads).to eq(1)
+        end
+      end
+
       context 'when the nested member is a property rather than a key' do
         let(:members) { [Struct.new(:a).new(Struct.new(:b).new(1)), Struct.new(:a).new(Struct.new(:b).new(2))] }
         let(:enum) { members }
