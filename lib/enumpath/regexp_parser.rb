@@ -5,7 +5,7 @@ module Enumpath
   # into a Regexp. The pattern is passed to `Regexp.new` as text and never evaluated as Ruby code, so `#{...}` in it
   # stays plain text.
   module RegexpParser
-    LITERAL = %r{\A(?:/(.*)/|%r\{(.*)\})([a-z]*)\z}m.freeze
+    LITERAL = %r{\A(?:/(.*)/|%r\{(.*)\})([a-z]*)\z}m
     FLAGS = { 'i' => Regexp::IGNORECASE, 'm' => Regexp::MULTILINE, 'x' => Regexp::EXTENDED, 'n' => Regexp::NOENCODING,
               'u' => 0 }.freeze
 

@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'set'
 require 'stringio'
 
 RSpec.describe Enumpath::Resolver::Property do

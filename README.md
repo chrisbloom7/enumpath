@@ -648,7 +648,7 @@ If you only need a fixed path into data you already know, plain `dig` is simpler
 
 ## Requirements
 
-Enumpath requires Ruby 2.6.0 or higher.
+Enumpath requires Ruby 3.4.0 or higher. Version 0.5 and earlier support Ruby 2.6 and up.
 
 ## Development
 

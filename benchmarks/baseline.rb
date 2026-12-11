@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A performance baseline for Enumpath: times a fixed set of paths against fixed data so a change can be compared with
-# the numbers recorded before it. It uses only the standard library and runs on Ruby 2.6 and up.
+# the numbers recorded before it. It uses only the standard library and runs on any Ruby the gem supports.
 #
 #   ruby benchmarks/baseline.rb                           # print a table
 #   ruby benchmarks/baseline.rb --json out.json           # also write the results as JSON (kept out of git)
