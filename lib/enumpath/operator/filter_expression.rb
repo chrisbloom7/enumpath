@@ -10,7 +10,7 @@ module Enumpath
       # A quoted string, or a regular expression literal that follows `=~` or `!~`
       LITERAL_REGEX = %r{'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[=!]~\s*(?:/(?:\\.|[^/\\])*/|%r\{(?:\\.|[^\}\\])*\})[a-z]*}
       # An `&&` or `||`, or the text between two of them
-      LOGICAL_TOKEN_REGEX = /&&|\|\||(?:#{LITERAL_REGEX}|[^&|]|&(?!&)|\|(?!\|))+/.freeze
+      LOGICAL_TOKEN_REGEX = /&&|\|\||(?:#{LITERAL_REGEX}|[^&|]|&(?!&)|\|(?!\|))+/
 
       class << self
         # Whether the operator matches {Enumpath::Operator::FilterExpression::OPERATOR_REGEX}

@@ -30,8 +30,8 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/chrisbloom7/enumpath'
   spec.metadata['rubygems_mfa_required'] = 'true'
 
-  # CI tests Ruby 2.6 and newer
-  spec.required_ruby_version = '>= 2.6.0'
+  # CI tests Ruby 3.4 and newer
+  spec.required_ruby_version = '>= 3.4.0'
 
   # No longer a default gem as of Ruby 4.0. The upper bound keeps RubyGems from warning about an open-ended dependency.
   spec.add_dependency 'logger', '>= 1.4', '< 3'

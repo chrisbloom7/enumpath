@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** Enumpath now requires Ruby 3.4.0 or later (it was 2.6.0). Version 0.5 and earlier still support Ruby 2.6 and up.
 - A double-quoted bracket child is now taken literally, so a key that contains a dot can be addressed with either quote style: `Enumpath.apply('$["a.b"]', { 'a.b' => 1 })` returns `[1]`, the same as `$['a.b']` (#90). The quotes are stripped before the key is resolved; `$["c"]` now names the key `c`, not `"c"` (the RFC 9535 behaviour). That is a small behaviour change for a path that used a double-quoted child and relied on the quote characters being part of the key, so it is noted here.
 
 ## [0.5.0] - 2026-12-12

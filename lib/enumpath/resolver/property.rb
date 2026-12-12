@@ -32,7 +32,7 @@ module Enumpath
 
       # Property names `:safe` and `:readers` will consider: plain identifiers, optionally ending in `?`. Names ending
       # in `!` or `=`, operators and constant-like names are never called.
-      IDENTIFIER = /\A[a-z_][A-Za-z0-9_]*\??\z/.freeze
+      IDENTIFIER = /\A[a-z_][A-Za-z0-9_]*\??\z/
 
       # Read-only methods `:safe` calls on {SAFE_RECEIVERS}. Each returns a new value and leaves the receiver
       # unchanged in Ruby's own implementation. Mutating methods (`clear`, `pop`, `shift`, `delete`, `freeze`, any `!`
