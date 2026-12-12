@@ -6,7 +6,7 @@ module Enumpath
     class NormalizedPath < Array
       FILTER_EXPRESSION_REGEX = /[\['](\??\(.*?\))[\]']/
       INDEX_NOTATION_REGEX = /#([0-9]+)/
-      QUOTED_CHILD_REGEX = /\['([^'\]]*)'\]/
+      QUOTED_CHILD_REGEX = /\[(?:'([^'\]]*)'|"([^"\]]*)")\]/
 
       # @param path (see Enumpath::Path#initialize)
       def initialize(path)
@@ -55,12 +55,12 @@ module Enumpath
         marker
       end
 
-      # Move single-quoted bracket children (`['key']`) to the temporary array so that any `.`, `;` or `[` inside
-      # the key is taken literally
+      # Move quoted bracket children (`['key']` and `["key"]`) to the temporary array so that any `.`, `;` or
+      # `[` inside the key is taken literally. RFC 9535 allows both quote styles.
       def remove_quoted_children!(path, marker)
         quoted_children = []
         path.gsub!(QUOTED_CHILD_REGEX) do
-          quoted_children << Regexp.last_match(1)
+          quoted_children << (Regexp.last_match(1) || Regexp.last_match(2))
           "[#{marker}#{quoted_children.size - 1}]"
         end
         quoted_children
