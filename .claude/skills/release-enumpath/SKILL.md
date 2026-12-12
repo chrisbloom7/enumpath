@@ -21,7 +21,7 @@ post_tag steps below and always needs an explicit request from the owner.
 - preconditions:
   - `bundle exec rake` green (runs the specs, as CI does). If `bundle exec` cannot resolve the
     pinned gems on the local Ruby, stop and report it; do not edit `Gemfile.lock`.
-  - `rubocop` clean. It is not in the bundle: use an installed `rubocop` (`gem install rubocop`).
+  - `rubocop` clean. It is not in the main bundle: run `BUNDLE_GEMFILE=gemfiles/rubocop.gemfile bundle exec rubocop`.
   - `gh run list --branch main --limit 1 --json conclusion,workflowName` shows `success`
 - version_file: `lib/enumpath/version.rb`, one line `VERSION = 'X.Y.Z'` (single quotes, no `v`).
   `Gemfile.lock` records `enumpath (X.Y.Z)` under PATH, so after the edit run `bundle install` and
@@ -30,7 +30,9 @@ post_tag steps below and always needs an explicit request from the owner.
 - changelog: keep-a-changelog (`CHANGELOG.md`; no `v` prefix in headings, links are not used). The
   release moves the `## [Unreleased]` content under the new version heading. If `[Unreleased]` is
   empty, warn the owner before going on: contributors add entries as they change the gem.
-- tag_prefix: `v`; tag_style: lightweight, `vX.Y.Z` (existing tags v0.1.0 to v0.1.2 are lightweight)
+- tag_prefix: `v`; tag_style: lightweight, `vX.Y.Z` (every existing tag is lightweight). If the owner's git config
+  signs tags (`tag.gpgSign`), a plain `git tag` fails with "no tag message?": create it with
+  `git -c tag.gpgSign=false tag vX.Y.Z`.
 - commit_message: `Bump version to X.Y.Z` (the repo's earlier release commit); pr_title: `Release vX.Y.Z`;
   branch `chore/release-vX.Y.Z`
 - pr_body_extra: "After merging: tag vX.Y.Z on the merge commit. Publishing to rubygems.org and the GitHub
@@ -40,10 +42,10 @@ post_tag steps below and always needs an explicit request from the owner.
   - (blocking) Regenerate the YARD docs with `bundle exec rake yard` and include the `docs/` diff in the
     release commit. `docs/` is generated and committed (the `VERSION` constant page shows the version);
     never hand-edit it (a project hook blocks that). If `rake yard` cannot run, stop and ask.
-  - (advisory, propose edits and wait for approval) README.md: the "requires Ruby 2.3.0 or higher"
-    line, the install and usage examples and any version mention vs the gemspec
-    (`required_ruby_version`) and the CI matrix in `.github/workflows/ruby.yml` (currently Ruby 2.6,
-    2.7, 3.0, 3.1). CONTRIBUTING.md: same check for any Ruby or version mention.
+  - (advisory, propose edits and wait for approval) README.md: the "requires Ruby X or higher" line
+    (Requirements), the install and usage examples and any version mention vs the gemspec
+    (`required_ruby_version`) and the CI matrix in `.github/workflows/ruby.yml` (currently Ruby 3.4 and 4.0,
+    plus `ruby-head`). CONTRIBUTING.md: same check for any Ruby or version mention.
   - (advisory) Check what the gem will ship: it should contain only `lib/`, `LICENSE` and
     `README.md`. Build into a throwaway path (see post_tag step 1) and list it with
     `tar -xOf <gem> data.tar.gz | tar tz`. Report anything else (for example `docs/`, `.claude/`,
