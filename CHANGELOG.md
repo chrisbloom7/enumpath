@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
 ### Changed
 
 - **Breaking:** Enumpath now requires Ruby 3.4.0 or later (it was 2.6.0). Version 0.5 and earlier still support Ruby 2.6 and up.
