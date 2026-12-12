@@ -90,7 +90,7 @@ module Enumpath
 
         path = property.sub(/\A@\./, '')
         direct = resolve_segment(path, enum)
-        return direct unless direct.nil? || path.include?('.')
+        return direct if !direct.nil? || !path.include?('.')
 
         path.split('.').reduce(enum) { |value, segment| resolve_segment(segment, value) }
       end
