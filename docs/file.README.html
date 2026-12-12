@@ -6,7 +6,7 @@
 <title>
   File: README
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -62,6 +62,42 @@
       <div id="content"><div id='filecontents'><h1 id="enumpath">Enumpath</h1>
 
 <p>Navigate nested Ruby objects with JSONPath-style path expressions, safely by default.</p>
+
+<h2 id="quickstart">Quickstart</h2>
+
+<p>Add the gem (<code>bundle add enumpath</code>, or <code>gem install enumpath</code>), then pass a path and your data to <code>Enumpath.apply</code>:</p>
+
+<pre class="code ruby"><code class="ruby"><span class='id identifier rubyid_require'>require</span> <span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>enumpath</span><span class='tstring_end'>&#39;</span></span>
+
+<span class='id identifier rubyid_data'>data</span> <span class='op'>=</span> <span class='lbrace'>{</span> <span class='label'>pets:</span> <span class='lbrace'>{</span> <span class='label'>cats:</span> <span class='lbracket'>[</span><span class='lbrace'>{</span> <span class='label'>name:</span> <span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>Tom</span><span class='tstring_end'>&#39;</span></span><span class='comma'>,</span> <span class='label'>age:</span> <span class='int'>12</span> <span class='rbrace'>}</span><span class='comma'>,</span> <span class='lbrace'>{</span> <span class='label'>name:</span> <span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>Kit</span><span class='tstring_end'>&#39;</span></span><span class='comma'>,</span> <span class='label'>age:</span> <span class='int'>3</span> <span class='rbrace'>}</span><span class='rbracket'>]</span><span class='comma'>,</span> <span class='label'>dogs:</span> <span class='lbracket'>[</span><span class='lbrace'>{</span> <span class='label'>name:</span> <span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>Rex</span><span class='tstring_end'>&#39;</span></span><span class='comma'>,</span> <span class='label'>age:</span> <span class='int'>11</span> <span class='rbrace'>}</span><span class='rbracket'>]</span> <span class='rbrace'>}</span> <span class='rbrace'>}</span>
+
+<span class='const'><span class='object_link'><a href="Enumpath.html" title="Enumpath (module)">Enumpath</a></span></span><span class='period'>.</span><span class='id identifier rubyid_apply'><span class='object_link'><a href="Enumpath.html#apply-class_method" title="Enumpath.apply (method)">apply</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>pets.cats.0.name</span><span class='tstring_end'>&#39;</span></span><span class='comma'>,</span> <span class='id identifier rubyid_data'>data</span><span class='rparen'>)</span>       <span class='comment'># =&gt; [&quot;Tom&quot;]
+</span><span class='const'><span class='object_link'><a href="Enumpath.html" title="Enumpath (module)">Enumpath</a></span></span><span class='period'>.</span><span class='id identifier rubyid_apply'><span class='object_link'><a href="Enumpath.html#apply-class_method" title="Enumpath.apply (method)">apply</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>pets[cats,dogs].*.name</span><span class='tstring_end'>&#39;</span></span><span class='comma'>,</span> <span class='id identifier rubyid_data'>data</span><span class='rparen'>)</span> <span class='comment'># =&gt; [&quot;Tom&quot;, &quot;Kit&quot;, &quot;Rex&quot;]
+</span><span class='const'><span class='object_link'><a href="Enumpath.html" title="Enumpath (module)">Enumpath</a></span></span><span class='period'>.</span><span class='id identifier rubyid_apply'><span class='object_link'><a href="Enumpath.html#apply-class_method" title="Enumpath.apply (method)">apply</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&#39;</span><span class='tstring_content'>..[?(@.age &gt; 10)].name</span><span class='tstring_end'>&#39;</span></span><span class='comma'>,</span> <span class='id identifier rubyid_data'>data</span><span class='rparen'>)</span> <span class='comment'># =&gt; [&quot;Tom&quot;, &quot;Rex&quot;]
+</span></code></pre>
+
+<p>The result is always an array of matches, empty if nothing matched.</p>
+
+<h2 id="contents">Contents</h2>
+
+<ul>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#usage">Usage</a></li>
+<li><a href="#object-traversal">Object traversal</a></li>
+<li><a href="#operator-reference">Operator Reference</a></li>
+<li><a href="#usage-examples">Usage Examples</a></li>
+<li><a href="#options">Options</a></li>
+<li><a href="#path-normalization">Path normalization</a></li>
+<li><a href="#thread-safety">Thread safety</a></li>
+<li><a href="#deviations-from-the-original-jsonpath-spec">Deviations from the Original JSONPath Spec</a></li>
+<li><a href="#known-limitations">Known limitations</a></li>
+<li><a href="#alternatives">Alternatives</a></li>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#development">Development</a></li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#license">License</a></li>
+</ul>
 
 <h2 id="introduction">Introduction</h2>
 
@@ -281,11 +317,15 @@ pets.cats.-1
 
 <p>Applies the remaining path expression segments recursively to all members of the enumerable regardless of their nesting level, including the enumerable itself.</p>
 
+<p>There is no depth limit: data nested many thousands of levels deep works. Cyclic data is safe too: recursive descent does not descend into an enumerable it is already inside of, so for <code>h = { x: 1 }; h[:self] = h</code>, <code>Enumpath.apply(&#39;..x&#39;, h)</code> returns <code>[1]</code>, and <code>..*</code> returns <code>h[:x]</code> and <code>h[:self]</code> once each. Data that is referenced twice without a cycle is still visited at both places.</p>
+
 <h3 id="slice-operator">Slice operator</h3>
 
 <p>Syntax: <code>[start:end:step]</code>, <code>[start:]</code>, <code>[start:end]</code>, <code>[start::step]</code>, <code>[:end]</code>, <code>[:end:step]</code>, <code>[::step]</code>, ...</p>
 
 <p>The slice operator selects a range of elements like Ruby&#39;s <em><code>start...end</code></em> literal, excluding the end value, and then selects each <em>step</em> items. The <em>start</em>, <em>end</em>, and <em>step</em> arguments default to <code>0</code>, <code>Enumerable#length</code>, and <code>1</code> respectively. The remaining path expression segments are passed to each member whose index is included by the slice operator.</p>
+
+<p>Negative steps, such as <code>[::-1]</code>, are not supported and raise <code>ArgumentError</code>. Reverse iteration is not implemented.</p>
 
 <p>The operator accepts a mixed bag of argument combinations. For instance, these are all valid slice operators:</p>
 
@@ -315,7 +355,7 @@ pets.cats.-1
 
 <p>Syntax: <code>[?(expression)]</code>, <code>[?(expression &amp;&amp; expression)]</code>, <code>[?(expression || expression)]</code>, ...</p>
 
-<p>A filter expression is made up of one or more boolean expressions. Each boolean expression consists of a child operator (<code>@.child</code> or <code>child</code>; the leading <code>@.</code> is optional), plus an optional pair of comparison operator and operand. The comparison operator can be any one of <code>==</code>, <code>!=</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&lt;=&gt;</code>, <code>&gt;</code>, <code>&lt;</code>, <code>=~</code>, <code>!~</code>. The operand can be a string (<code>&#39;some string&#39;</code>), symbol (<code>:some_symbol</code>), boolean constant (<code>true</code> or <code>false</code>), nil constant (<code>nil</code>), regular expression (<code>/^Some\s+/i</code>), or numeric value (<code>10</code> or <code>1.0</code>). If an operator and operand are not included in an expression then the value located at the child operator is evaluated for truthiness. Multiple expression groups can be chained together with <code>&amp;&amp;</code> or <code>||</code> logical operators, but note that parenthetical grouping of expressions is not supported; the results of each are applied to the previous running result in order. Any member of the current enumerable that passes the net result of the filter expression will be included in further processing of the path.</p>
+<p>A filter expression is made up of one or more boolean expressions. Each boolean expression consists of a child operator (<code>@.child</code> or <code>child</code>; the leading <code>@.</code> is optional, and the child may be a dotted path such as <code>@.a.b</code> that is resolved one segment at a time), plus an optional pair of comparison operator and operand. The comparison operator can be any one of <code>==</code>, <code>!=</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&lt;=&gt;</code>, <code>&gt;</code>, <code>&lt;</code>, <code>=~</code>, <code>!~</code>. The operand can be a string (<code>&#39;some string&#39;</code>), symbol (<code>:some_symbol</code>), boolean constant (<code>true</code> or <code>false</code>), nil constant (<code>nil</code>), regular expression (<code>/^Some\s+/i</code>), or numeric value (<code>10</code> or <code>1.0</code>). If an operator and operand are not included in an expression then the value located at the child operator is evaluated for truthiness. Multiple expression groups can be chained together with <code>&amp;&amp;</code> or <code>||</code> logical operators, but note that parenthetical grouping of expressions is not supported; the results of each are applied to the previous running result in order. Any member of the current enumerable that passes the net result of the filter expression will be included in further processing of the path.</p>
 
 <p>The following are all valid filter expressions:</p>
 
@@ -710,12 +750,8 @@ Enumpath: Child operator detected
 <p>These are tracked as issues, and contributions are welcome.</p>
 
 <ul>
-<li>A quoted bracket child cannot contain a dot: <code>[&#39;a.b&#39;]</code> matches nothing (<a href="https://github.com/chrisbloom7/enumpath/issues/41">issue 41</a>).</li>
-<li><code>&amp;&amp;</code> and <code>||</code> inside a quoted string in a filter expression split the expression (<a href="https://github.com/chrisbloom7/enumpath/issues/42">issue 42</a>).</li>
 <li>A key whose value is <code>nil</code> returns the same empty result as a missing key (<a href="https://github.com/chrisbloom7/enumpath/issues/43">issue 43</a>).</li>
-<li>A negative slice step such as <code>[::-1]</code> matches nothing (<a href="https://github.com/chrisbloom7/enumpath/issues/44">issue 44</a>).</li>
 <li>Malformed paths are not rejected: <code>a[</code> is read as <code>a</code> (<a href="https://github.com/chrisbloom7/enumpath/issues/45">issue 45</a>).</li>
-<li>Recursive descent raises <code>SystemStackError</code> on data nested a few thousand levels deep (<a href="https://github.com/chrisbloom7/enumpath/issues/46">issue 46</a>).</li>
 <li>On Ruby 3.1 and earlier a regular expression in a filter can take exponential time to match, so only accept paths you trust. Ruby 3.2 and later stop it with <a href="#regexp_timeout"><code>:regexp_timeout</code></a> (<a href="https://github.com/chrisbloom7/enumpath/issues/60">issue 60</a>).</li>
 </ul>
 
@@ -785,6 +821,8 @@ Enumpath: Child operator detected
 
 <p>Bug reports and pull requests are welcome on GitHub at <a href="https://github.com/chrisbloom7/enumpath">chrisbloom7/enumpath</a>. Please read <a href="https://github.com/chrisbloom7/enumpath/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for details on our code of conduct, and the process for submitting pull requests to us.</p>
 
+<p>This project follows a <a href="CODE_OF_CONDUCT.md">Code of Conduct</a>. For questions and help see <a href="SUPPORT.md">SUPPORT.md</a>, and to report a security vulnerability privately see <a href="SECURITY.md">SECURITY.md</a>.</p>
+
 <h2 id="versioning">Versioning</h2>
 
 <p>We use <a href="http://semver.org/">SemVer</a> for versioning. For the versions available, see the <a href="https://github.com/chrisbloom7/enumpath/tags">tags</a> on this repository.</p>
@@ -818,9 +856,9 @@ Enumpath: Child operator detected
 </div></div>
 
       <div id="footer">
-  Generated on Thu Nov 19 16:01:20 2026 by
+  Generated on Sat Dec 12 02:18:21 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-3.4.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>
