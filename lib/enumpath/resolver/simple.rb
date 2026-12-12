@@ -6,13 +6,12 @@ module Enumpath
     class Simple
       NUMERIC_INDEX_TEST = /\A\-?(?:0|[1-9][0-9]*)\z/
 
-      # Ruby's `Data` class (3.2 and later), or nil on older Rubies. Older Rubies have an unrelated, deprecated `Data`
-      # constant, so it is only looked up on 3.2 and later.
-      DATA_CLASS = ((RUBY_VERSION.split('.').map(&:to_i) <=> [3, 2]) >= 0 ? Object.const_get(:Data) : nil)
+      # Ruby's `Data` class
+      DATA_CLASS = Data
 
       class << self
         # Attempts to resolve a string as an index, key, or member of an enumerable. Members of `Data` objects
-        # (Ruby 3.2 and later) resolve like Struct members.
+        # resolve like Struct members.
         #
         # @param variable [String] the value to attempt to resolve
         # @param enum [Enumerable] the enumerable to resolve the value against
@@ -26,13 +25,13 @@ module Enumpath
           value
         end
 
-        # Whether an object is a `Data` object (Ruby 3.2 and later)
+        # Whether an object is a `Data` object
         #
         # @private
         # @param object [Object]
         # @return [true, false]
         def data?(object)
-          !DATA_CLASS.nil? && Kernel.instance_method(:is_a?).bind(object).call(DATA_CLASS)
+          Kernel.instance_method(:is_a?).bind(object).call(DATA_CLASS)
         rescue TypeError
           false
         end

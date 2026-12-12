@@ -74,13 +74,11 @@ RSpec.describe Enumpath::Operator::Base do
       end
     end
 
-    if Enumpath::Resolver::Simple::DATA_CLASS
-      context 'when enum is a Data object' do
-        let(:enum) { Enumpath::Resolver::Simple::DATA_CLASS.define(:material, :price).new(material: 'wood', price: 2) }
+    context 'when enum is a Data object' do
+      let(:enum) { Data.define(:material, :price).new(material: 'wood', price: 2) }
 
-        it 'returns its member names' do
-          expect(subject).to eq(%i[material price])
-        end
+      it 'returns its member names' do
+        expect(subject).to eq(%i[material price])
       end
     end
 

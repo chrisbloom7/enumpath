@@ -51,8 +51,8 @@ module Enumpath
       # The plain data classes on which `:safe` calls {SAFE_METHODS}. Other objects that define methods with the same
       # names (an IO, an Enumerator, a database relation, a custom collection) could run arbitrary code or consume
       # input. Range is left out because methods like `sum` and `sort` never return on an endless range.
-      SAFE_RECEIVERS = ([Array, Hash, String, Symbol, Numeric, NilClass, TrueClass, FalseClass, Struct] +
-                        [Simple::DATA_CLASS].compact).freeze
+      SAFE_RECEIVERS = [Array, Hash, String, Symbol, Numeric, NilClass, TrueClass, FalseClass, Struct,
+                        Simple::DATA_CLASS].freeze
 
       # Modules whose implementation of a {SAFE_METHODS} name is trusted. A subclass of a {SAFE_RECEIVERS} class that
       # overrides one of these methods is not trusted.

@@ -42,14 +42,10 @@ RSpec.describe Enumpath::RegexpTimeout do
     end
 
     it 'uses the default limit outside of an Enumpath.apply call' do
-      skip 'needs Ruby 3.2 or later' unless described_class::SUPPORTED
-
       expect(described_class.limit(/a/).timeout).to eq(described_class::DEFAULT)
     end
 
-    context 'when the Ruby supports limits' do
-      before { skip 'needs Ruby 3.2 or later' unless described_class::SUPPORTED }
-
+    context 'when a limit applies' do
       it 'sets the timeout on the copy' do
         expect(described_class.with_limit(0.25) { described_class.limit(/a/) }.timeout).to eq(0.25)
       end

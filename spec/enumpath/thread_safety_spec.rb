@@ -148,8 +148,6 @@ RSpec.describe 'Thread safety' do
     end
 
     it 'keeps a regular expression timeout to the call that hit it' do
-      skip 'needs Ruby 3.2 or later' unless Enumpath::RegexpTimeout::SUPPORTED
-
       hostile = [{ s: "#{'a' * 28}!" }]
       normal = Thread.new { 200.times.map { Enumpath.apply('[?(@.s =~ /^o/)]', [{ s: 'ok' }]).size } }
       expect(Enumpath.apply('[?(@.s =~ /^(a*)*\\1$/)]', hostile, regexp_timeout: 0.05)).to eq([])

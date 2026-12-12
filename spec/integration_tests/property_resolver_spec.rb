@@ -166,13 +166,11 @@ RSpec.describe 'Property resolution policies' do
       expect(consumed).to be_empty
     end
 
-    if Enumpath::Resolver::Simple::DATA_CLASS
-      it 'resolves and iterates Data members like Struct members' do
-        point = Enumpath::Resolver::Simple::DATA_CLASS.define(:x, :y).new(x: 1, y: 2)
-        expect(Enumpath.apply('x', point)).to eq([1])
-        expect(Enumpath.apply('*', point)).to eq([1, 2])
-        expect(Enumpath.apply('x', point, property_resolver: :none)).to eq([1])
-      end
+    it 'resolves and iterates Data members like Struct members' do
+      point = Data.define(:x, :y).new(x: 1, y: 2)
+      expect(Enumpath.apply('x', point)).to eq([1])
+      expect(Enumpath.apply('*', point)).to eq([1, 2])
+      expect(Enumpath.apply('x', point, property_resolver: :none)).to eq([1])
     end
   end
 
