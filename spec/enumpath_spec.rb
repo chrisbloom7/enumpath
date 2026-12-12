@@ -128,9 +128,7 @@ RSpec.describe Enumpath do
         expect(Enumpath.apply('[?(@.s =~ /^o/)]', hostile, regexp_timeout: nil)).to eq([{ s: 'ok' }])
       end
 
-      context 'when the Ruby supports limits' do
-        before { skip 'needs Ruby 3.2 or later' unless Enumpath::RegexpTimeout::SUPPORTED }
-
+      context 'when a limit applies' do
         it 'matches nothing instead of hanging when a regular expression backtracks without end' do
           expect(Enumpath.apply(hostile_path, hostile, regexp_timeout: 0.05)).to eq([])
         end

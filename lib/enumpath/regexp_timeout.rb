@@ -5,19 +5,15 @@ module Enumpath
   # `/^(a*)*\1$/`, can take exponential time to match a short string, so a hostile or careless path could hang the
   # process.
   #
-  # The limit uses the `timeout` of `Regexp.new`, which needs Ruby 3.2 or later. Older Rubies have no protection and
-  # ignore the limit. Once one match runs out of time, every later regular expression match in the same
-  # {Enumpath.apply} call is skipped and does not match, so the total delay is bounded by one limit, not one limit per
-  # member of the data.
+  # The limit uses the `timeout` of `Regexp.new`. Once one match runs out of time, every later regular expression
+  # match in the same {Enumpath.apply} call is skipped and does not match, so the total delay is bounded by one limit,
+  # not one limit per member of the data.
   module RegexpTimeout
     # The limit in seconds when {Enumpath.apply} is not given a `:regexp_timeout`
     DEFAULT = 1.0
 
-    # Whether this Ruby can limit regular expressions
-    SUPPORTED = Regexp.respond_to?(:timeout)
-
     # Raised when a match ran out of time, or when an earlier match in the same call did
-    ERROR = SUPPORTED ? Regexp::TimeoutError : Class.new(StandardError)
+    ERROR = Regexp::TimeoutError
 
     # The `Thread.current` key that holds the {State} for the current {Enumpath.apply} call
     THREAD_KEY = :enumpath_regexp_timeout
@@ -49,13 +45,13 @@ module Enumpath
       # @param regexp [Regexp] the regular expression to limit
       # @raise [Enumpath::RegexpTimeout::ERROR] if an earlier match in this call ran out of time
       # @return [Regexp] a copy that raises {ERROR} when a match takes longer than the limit, or the regular
-      #   expression itself when there is no limit or this Ruby cannot limit it
+      #   expression itself when there is no limit
       def limit(regexp)
         state = Thread.current[THREAD_KEY]
         raise ERROR, 'an earlier regular expression ran out of time' if state&.expired
 
         seconds = state ? state.seconds : DEFAULT
-        return regexp unless SUPPORTED && seconds
+        return regexp unless seconds
 
         Regexp.new(regexp.source, regexp.options, timeout: seconds)
       end

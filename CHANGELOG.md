@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- `Enumpath::RegexpTimeout::SUPPORTED`. Every supported Ruby (3.4 and later) can limit regular expressions, so the constant was always `true`.
+
 ## [1.0.0] - 2026-12-12
 
 ### Changed

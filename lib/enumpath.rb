@@ -64,8 +64,7 @@ module Enumpath
     #   again. See {Enumpath::Resolver::Property}.
     # @option options [Numeric, nil] :regexp_timeout (1.0) The most seconds a regular expression in a filter may take to
     #   match, or nil for no limit. A match that runs out of time does not match, and so do the regular expressions
-    #   after it in the same call. Needs Ruby 3.2 or later; older Rubies ignore it. See
-    #   {Enumpath::RegexpTimeout}.
+    #   after it in the same call. See {Enumpath::RegexpTimeout}.
     # @raise [ArgumentError] if `:property_resolver` is not one of the values above, or `:regexp_timeout` is not nil or
     #   a positive number
     # @return (see Enumpath::Path#apply)
