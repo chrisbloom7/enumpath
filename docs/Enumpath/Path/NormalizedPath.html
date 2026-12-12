@@ -6,7 +6,7 @@
 <title>
   Class: Enumpath::Path::NormalizedPath
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
@@ -133,6 +133,11 @@
         </dt>
         <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>#([0-9]+)</span><span class='regexp_end'>/</span></span></pre></dd>
       
+        <dt id="QUOTED_CHILD_REGEX-constant" class="">QUOTED_CHILD_REGEX =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\[&#39;([^&#39;\]]*)&#39;\]</span><span class='regexp_end'>/</span></span></pre></dd>
+      
     </dl>
   
 
@@ -227,12 +232,12 @@
       <pre class="lines">
 
 
-11
 12
-13</pre>
+13
+14</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/enumpath/path/normalized_path.rb', line 11</span>
+      <pre class="code"><span class="info file"># File 'lib/enumpath/path/normalized_path.rb', line 12</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span>
   <span class='kw'>super</span><span class='lparen'>(</span><span class='id identifier rubyid_normalize'>normalize</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span><span class='rparen'>)</span>
@@ -248,9 +253,9 @@
 </div>
 
       <div id="footer">
-  Generated on Thu Nov 19 16:01:20 2026 by
+  Generated on Sat Dec 12 02:18:21 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-3.4.7).
+  0.9.46 (ruby-4.0.10).
 </div>
 
     </div>
