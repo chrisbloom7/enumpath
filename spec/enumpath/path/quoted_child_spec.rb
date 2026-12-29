@@ -30,5 +30,23 @@ RSpec.describe 'Quoted bracket children' do
       data = { 'a.b' => 1, 'c' => 2 }
       expect(Enumpath.apply("$['a.b']", data)).to eq(Enumpath.apply('$["a.b"]', data))
     end
+
+    it 'resolves a quoted key that contains a closing bracket' do
+      expect(Enumpath.apply("$['a]b']", { 'a]b' => 1 })).to eq([1])
+      expect(Enumpath.apply('$["a]b"]', { 'a]b' => 1 })).to eq([1])
+      expect(Enumpath::Path::NormalizedPath.new("$['a]b'].c")).to eq(['a]b', 'c'])
+    end
+
+    it 'resolves every member of a quoted union, including a dotted key' do
+      data = { 'a.b' => 1, 'c' => 2 }
+      expect(Enumpath.apply("$['a.b','c']", data)).to eq([1, 2])
+      expect(Enumpath.apply('$["a.b", "c"]', data)).to eq([1, 2])
+      expect(Enumpath.apply("$['a.b','c'].d", { 'a.b' => { 'd' => 1 }, 'c' => { 'd' => 2 } })).to eq([1, 2])
+    end
+
+    it 'keeps a quoted union member that contains a comma or a bracket as one member' do
+      data = { 'a,b' => 1, 'c]d' => 2, 'e' => 3 }
+      expect(Enumpath.apply("$['a,b','c]d','e']", data)).to eq([1, 2, 3])
+    end
   end
 end
