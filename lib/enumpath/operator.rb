@@ -22,6 +22,9 @@ module Enumpath
       # @return an instance of a subclass of Enumpath::Operator based on what was detected, or nil if nothing was
       #   detected
       def detect(operator, enum) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+        # A quoted union segment is an array of member keys (see Path::NormalizedPath); it is never a child key.
+        return operator(:Union, operator) if operator.is_a?(Array)
+
         child = child(operator, enum)
         return child if child
         return operator(:Wildcard, operator) if wildcard?(operator)

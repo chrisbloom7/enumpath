@@ -6,7 +6,10 @@ module Enumpath
     class NormalizedPath < Array
       FILTER_EXPRESSION_REGEX = /[\['](\??\(.*?\))[\]']/
       INDEX_NOTATION_REGEX = /#([0-9]+)/
-      QUOTED_CHILD_REGEX = /\[(?:'([^'\]]*)'|"([^"\]]*)")\]/
+      # One quoted child (`['key']`) or a quoted union (`['a','b']`). A key may contain `]`, so only the
+      # closing quote ends it.
+      QUOTED_CHILD_REGEX = /\[(?:'[^']*'|"[^"]*")(?:\s*,\s*(?:'[^']*'|"[^"]*"))*\]/
+      QUOTED_KEY_REGEX = /'([^']*)'|"([^"]*)"/
 
       # @param path (see Enumpath::Path#initialize)
       def initialize(path)
@@ -56,11 +59,14 @@ module Enumpath
       end
 
       # Move quoted bracket children (`['key']` and `["key"]`) to the temporary array so that any `.`, `;` or
-      # `[` inside the key is taken literally. RFC 9535 allows both quote styles.
+      # `[` inside the key is taken literally. RFC 9535 allows both quote styles. A quoted union
+      # (`['a.b','c']`) is stored as an array of its member keys, so a member that contains a comma or a dot
+      # is still one member; the Union operator applies an array segment member by member.
       def remove_quoted_children!(path, marker)
         quoted_children = []
-        path.gsub!(QUOTED_CHILD_REGEX) do
-          quoted_children << (Regexp.last_match(1) || Regexp.last_match(2))
+        path.gsub!(QUOTED_CHILD_REGEX) do |match|
+          members = match.scan(QUOTED_KEY_REGEX).map { |single, double| single || double }
+          quoted_children << (members.size == 1 ? members.first : members)
           "[#{marker}#{quoted_children.size - 1}]"
         end
         quoted_children

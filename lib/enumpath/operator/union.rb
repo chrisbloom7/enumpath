@@ -21,6 +21,10 @@ module Enumpath
         # @param operator (see Enumpath::Operator::Base.detect?)
         # @return (see Enumpath::Operator::Base.detect?)
         def detect?(operator)
+          # A quoted union (`['a.b','c']`) arrives from NormalizedPath as an array of member keys, so that a
+          # member containing a comma or a dot stays one member.
+          return true if operator.is_a?(Array)
+
           operator.scan(',').any? && operator.scan(CONSTRAINTS).none?
         end
       end
@@ -33,7 +37,11 @@ module Enumpath
       # @yieldparam enum [Enumerable] enum
       # @yieldparam resolved_path [Array] resolved_path
       def apply(remaining_path, enum, resolved_path)
-        parts = operator.split(SPLIT_REGEX).map { |part| part.strip.gsub(/^['"]|['"]$/, '') }
+        parts = if operator.is_a?(Array)
+                  operator
+                else
+                  operator.split(SPLIT_REGEX).map { |part| part.strip.gsub(/^['"]|['"]$/, '') }
+                end
         Enumpath.log('Applying union parts') { { parts: parts } }
         parts.each { |part| yield([part] + remaining_path, enum, resolved_path) }
       end

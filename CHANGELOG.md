@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A quoted bracket child can contain `]`, and a quoted union can contain a dotted key: `Enumpath.apply("$['a]b']", { 'a]b' => 1 })` returns `[1]`, and `Enumpath.apply("$['a.b','c']", { 'a.b' => 1, 'c' => 2 })` returns `[1, 2]` (#99).
+
 ## [1.0.0] - 2026-12-12
 
 ### Changed
